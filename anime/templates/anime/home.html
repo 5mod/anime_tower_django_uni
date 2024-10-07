@@ -1,0 +1,90 @@
+{% extends 'anime/base.html' %}
+
+{% block title %}Home - AnimeTower{% endblock %}
+
+{% block content %}
+<h1 class="text-center mb-5">Welcome to <span style="color: red;">A</span>nime<span style="color: red;">T</span>ower</h1>
+    <!-- Carousel -->
+    <div id="animeCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+        <div class="carousel-inner">
+            {% for anime in slider_anime %}
+                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                    <a href="{% url 'anime_detail' anime.id %}">
+                        <img src="{{ anime.poster.url }}" class="d-block w-100" alt="{{ anime.title }}">
+                        <div class="carousel-caption">
+                            <h5>{{ anime.title }}</h5>
+                            <p class="rating">Rating: <span class="text-warning">{{ anime.rating }}</span></p>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#animeCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#animeCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <section class="mb-5">
+        <h2 class="mb-4">Latest Additions</h2>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for anime in latest_anime %}
+                <div class="col">
+                    <div class="card h-100 bg-dark text-light border-secondary">
+                        <img src="{{ anime.poster.url }}" class="card-img-top" alt="{{ anime.title }} poster">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ anime.title }}</h5>
+                            <p class="card-text">
+                                <span class="badge bg-primary">{{ anime.category.name }}</span>
+                                <span class="badge bg-warning text-dark">Rating: {{ anime.rating }}</span>
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'anime_detail' anime.id %}" class="btn btn-primary w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% for category, animes in category_animes.items %}
+    <section class="mb-5">
+        <h2 class="mb-4">{{ category.name }}</h2>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for anime in animes %}
+                <div class="col">
+                    <div class="card h-100 bg-dark text-light border-secondary">
+                        <img src="{{ anime.poster.url }}" class="card-img-top" alt="{{ anime.title }} poster">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ anime.title }}</h5>
+                            <p class="card-text">
+                                <span class="badge bg-primary">{{ anime.category.name }}</span>
+                                <span class="badge bg-warning text-dark">Rating: {{ anime.rating }}</span>
+                            </p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'anime_detail' anime.id %}" class="btn btn-primary w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+
+    <script>
+        // Initialize the carousel with a 2 second interval
+        document.addEventListener('DOMContentLoaded', function() {
+            var myCarousel = document.querySelector('#animeCarousel')
+            var carousel = new bootstrap.Carousel(myCarousel, {
+                interval: 2000,  // Change image every 2 seconds
+                wrap: true
+            })
+        })
+    </script>
+{% endblock %}

@@ -1,0 +1,87 @@
+body {
+    background-color: #121212;
+    color: #ffffff;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,.1);
+}
+
+.card {
+    transition: transform 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.btn-primary {
+    background-color: #393c40;
+    border-color: #0d6efd;
+}
+
+.btn-primary:hover {
+    background-color: #0d6efd;
+    border-color: #393c40;
+}
+
+footer {
+    margin-top: 50px;
+    padding: 20px 0;
+    background-color: #000000;
+}
+
+.carousel-item {
+    height: 400px;
+    overflow: hidden;
+    position: relative;
+}
+
+.carousel-item img {
+    object-fit: cover;
+    object-position: center;
+    height: 100%;
+    width: 100%;
+}
+
+.carousel-caption {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    text-align: left;
+    background: rgba(0, 0, 0, 0.7);
+    width: fit-content;
+    padding: 20px;
+}
+
+.carousel-caption h5 {
+    margin-bottom: 5px;
+}
+
+.carousel-caption .rating {
+    font-size: 0.9em;
+}
+
+.carousel-caption .rating .text-warning {
+    color: #ffc107 !important;
+}
+
+.carousel-caption p {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+/* Additional styles for anime detail page */
+.img-fluid {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-outline-light {
+    border-color: #ffffff;
+    color: #ffffff;
+}
+
+.btn-outline-light:hover {
+    background-color: #ffffff;
+    color: #121212;
+}

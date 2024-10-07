@@ -1,0 +1,81 @@
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .forms import AnimeForm, CategoryForm, CommentForm
+from .models import Anime, Category, User
+
+# Create your views here.
+
+def home(request):
+    categories = Category.objects.all()
+    slider_anime = Anime.objects.order_by('-id')[:5]  # آخر 5 أنميات للسلايدر
+    latest_anime = Anime.objects.order_by('-id')[:6]  # آخر 6 أنميات بشكل عام
+    
+    # إنشاء قاموس لتخزين آخر 6 أنميات لكل تصنيف
+    category_animes = {}
+    for category in categories:
+        category_animes[category] = category.anime_set.order_by('-id')[:6]
+    
+    return render(request, 'anime/home.html', {
+        'categories': categories,
+        'category_animes': category_animes,
+        'slider_anime': slider_anime,
+        'latest_anime': latest_anime
+    })
+
+def category_detail(request, category_id):
+    category = get_object_or_404(Category, id=category_id)
+    animes = category.anime_set.all()
+    return render(request, 'anime/category_detail.html', {'category': category, 'animes': animes})
+
+def anime_detail(request, anime_id):
+    anime = get_object_or_404(Anime, id=anime_id)
+    comments = anime.comments.all()
+    if request.method == 'POST':
+        comment_form = CommentForm(request.POST)
+        if comment_form.is_valid():
+            new_comment = comment_form.save(commit=False)
+            new_comment.anime = anime
+            new_comment.user = request.user
+            new_comment.save()
+            return redirect('anime_detail', anime_id=anime.id)
+    else:
+        comment_form = CommentForm()
+    return render(request, 'anime/anime_detail.html', {'anime': anime, 'comments': comments, 'comment_form': comment_form})
+
+@login_required
+def add_comment(request, anime_id):
+    anime = get_object_or_404(Anime, id=anime_id)
+    if request.method == 'POST':
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.anime = anime
+            comment.user = request.user
+            comment.save()
+            return redirect('anime_detail', anime_id=anime.id)
+    return redirect('anime_detail', anime_id=anime.id)
+
+def register(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            messages.success(request, 'Account created successfully!')
+            return redirect('home')
+    else:
+        form = UserCreationForm()
+    return render(request, 'anime/register.html', {'form': form})
+
+def search_anime(request):
+    query = request.GET.get('q')
+    if query:
+        results = Anime.objects.filter(Q(title__icontains=query) | Q(description__icontains=query))
+    else:
+        results = []
+    return render(request, 'anime/search_results.html', {'results': results, 'query': query})

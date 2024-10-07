@@ -1,0 +1,43 @@
+{% extends 'anime/base.html' %}
+
+{% block title %}{{ anime.title }} - AnimeTower{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-4">
+            <img src="{{ anime.poster.url }}" alt="{{ anime.title }} poster" class="img-fluid rounded mb-3 shadow">
+        </div>
+        <div class="col-md-8">
+            <h1 class="mb-3">{{ anime.title }}</h1>
+            <p><strong>Category:</strong> <span class="badge bg-primary">{{ anime.category.name }}</span></p>
+            <p><strong>Rating:</strong> {{ anime.rating }} <i class="fas fa-star text-warning"></i></p>
+            <p><strong>Episodes:</strong> {{ anime.episodes }}</p>
+            <p>{{ anime.description }}</p>
+            <button class="btn btn-outline-light mt-3">Watch Now</button>
+        </div>
+    </div>
+    
+    <h2 class="mt-5 mb-4">Comments</h2>
+    {% for comment in comments %}
+        <div class="card mb-3 bg-dark text-light border-secondary">
+            <div class="card-body">
+                <h5 class="card-title">{{ comment.user.username }}</h5>
+                <p class="card-text">{{ comment.content }}</p>
+                <p class="card-text"><small class="text-muted">{{ comment.created_at }}</small></p>
+            </div>
+        </div>
+    {% empty %}
+        <p>No comments yet.</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+        <h3 class="mt-4">Add a Comment</h3>
+        <form method="post" action="{% url 'add_comment' anime.id %}">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button type="submit" class="btn btn-primary">Submit Comment</button>
+        </form>
+    {% else %}
+        <p>Please <a href="{% url 'login' %}">login</a> to add a comment.</p>
+    {% endif %}
+{% endblock %}

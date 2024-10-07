@@ -1,0 +1,27 @@
+{% extends 'anime/base.html' %}
+
+{% block title %}{{ category.name }} - AnimeTower{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">{{ category.name }}</h1>
+    
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for anime in animes %}
+            <div class="col">
+                <div class="card h-100 bg-dark text-light border-secondary">
+                    <img src="{{ anime.poster.url }}" class="card-img-top" alt="{{ anime.title }} poster">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ anime.title }}</h5>
+                        <p class="card-text">
+                            <span class="badge bg-primary">{{ anime.category.name }}</span>
+                            <span class="badge bg-warning text-dark">Rating: {{ anime.rating }}</span>
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{% url 'anime_detail' anime.id %}" class="btn btn-primary w-100">View Details</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}
