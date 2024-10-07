@@ -3,15 +3,15 @@
 {% block title %}Home - AnimeTower{% endblock %}
 
 {% block content %}
-<h1 class="text-center mb-5">Welcome to <span style="color: red;">A</span>nime<span style="color: red;">T</span>ower</h1>
-    <!-- Carousel -->
-    <div id="animeCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
-        <div class="carousel-inner">
+<h1 class="text-center mb-5" style="margin-bottom: -1rem !important;">Welcome to <span style="color: red;">A</span>nime<span style="color: red;">T</span>ower</h1>
+    <!-- 3D Coverflow Slider -->
+    <div class="coverflow-container mb-5">
+        <div id="coverflow" class="coverflow">
             {% for anime in slider_anime %}
-                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <div class="coverflow-item">
                     <a href="{% url 'anime_detail' anime.id %}">
-                        <img src="{{ anime.poster.url }}" class="d-block w-100" alt="{{ anime.title }}">
-                        <div class="carousel-caption">
+                        <img src="{{ anime.poster.url }}" alt="{{ anime.title }}">
+                        <div class="coverflow-caption">
                             <h5>{{ anime.title }}</h5>
                             <p class="rating">Rating: <span class="text-warning">{{ anime.rating }}</span></p>
                         </div>
@@ -19,11 +19,11 @@
                 </div>
             {% endfor %}
         </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#animeCarousel" data-bs-slide="prev">
+        <button class="coverflow-prev" type="button">
             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Previous</span>
         </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#animeCarousel" data-bs-slide="next">
+        <button class="coverflow-next" type="button">
             <span class="carousel-control-next-icon" aria-hidden="true"></span>
             <span class="visually-hidden">Next</span>
         </button>
@@ -31,7 +31,7 @@
 
     <section class="mb-5">
         <h2 class="mb-4">Latest Additions</h2>
-        <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="row row-cols-1 row-cols-md-4 g-4">
             {% for anime in latest_anime %}
                 <div class="col">
                     <div class="card h-100 bg-dark text-light border-secondary">
@@ -55,7 +55,7 @@
     {% for category, animes in category_animes.items %}
     <section class="mb-5">
         <h2 class="mb-4">{{ category.name }}</h2>
-        <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="row row-cols-1 row-cols-md-4 g-4">
             {% for anime in animes %}
                 <div class="col">
                     <div class="card h-100 bg-dark text-light border-secondary">
@@ -77,14 +77,114 @@
     </section>
     {% endfor %}
 
+    <style>
+        .coverflow-container {
+            position: relative;
+            height: 80vh;
+            perspective: 1000px;
+            overflow: hidden;
+            background-color: transparent;
+        }
+        .coverflow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+        .coverflow-item {
+            position: absolute;
+            width: 40%;
+            height: 80%;
+            top: 10%;
+            left: 30%;
+            transition: all 0.5s;
+            opacity: 0;
+            transform: rotateY(0deg) translateZ(-1000px);
+        }
+        .coverflow-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        .coverflow-item.active {
+            opacity: 1;
+            transform: rotateY(0deg) translateZ(0);
+        }
+        .coverflow-item.prev, .coverflow-item.next {
+            opacity: 0.7;
+        }
+        .coverflow-item.prev {
+            transform: rotateY(45deg) translateX(-50%) translateZ(-200px);
+        }
+        .coverflow-item.next {
+            transform: rotateY(-45deg) translateX(50%) translateZ(-200px);
+        }
+        .coverflow-prev, .coverflow-next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            border: none;
+            font-size: 2rem;
+            color: white;
+            z-index: 10;
+            padding: 20px;
+            cursor: pointer;
+        }
+        .coverflow-prev { left: 10px; }
+        .coverflow-next { right: 10px; }
+        .coverflow-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+
     <script>
-        // Initialize the carousel with a 2 second interval
         document.addEventListener('DOMContentLoaded', function() {
-            var myCarousel = document.querySelector('#animeCarousel')
-            var carousel = new bootstrap.Carousel(myCarousel, {
-                interval: 2000,  // Change image every 2 seconds
-                wrap: true
-            })
-        })
+            const coverflow = document.querySelector('.coverflow');
+            const items = document.querySelectorAll('.coverflow-item');
+            const prevBtn = document.querySelector('.coverflow-prev');
+            const nextBtn = document.querySelector('.coverflow-next');
+            let activeIndex = 0;
+
+            function updateCoverflow() {
+                items.forEach((item, index) => {
+                    item.classList.remove('active', 'prev', 'next');
+                    if (index === activeIndex) {
+                        item.classList.add('active');
+                    } else if (index === (activeIndex - 1 + items.length) % items.length) {
+                        item.classList.add('prev');
+                    } else if (index === (activeIndex + 1) % items.length) {
+                        item.classList.add('next');
+                    }
+                });
+            }
+
+            function rotateRight() {
+                activeIndex = (activeIndex + 1) % items.length;
+                updateCoverflow();
+            }
+
+            function rotateLeft() {
+                activeIndex = (activeIndex - 1 + items.length) % items.length;
+                updateCoverflow();
+            }
+
+            nextBtn.addEventListener('click', rotateRight);
+            prevBtn.addEventListener('click', rotateLeft);
+
+            updateCoverflow();
+
+            // Auto-rotate every 5 seconds
+            setInterval(rotateRight, 5000);
+        });
     </script>
 {% endblock %}

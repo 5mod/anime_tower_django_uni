@@ -33,25 +33,74 @@
         .btn-close-white {
             filter: invert(1) grayscale(100%) brightness(200%);
         }
+        .navbar {
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,.1);
+            transition: transform 0.3s ease-in-out;
+        }
+        .navbar-hidden {
+            transform: translateY(-100%);
+        }
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .nav-link {
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            padding: 0.5rem 1.2rem;  /* Increased horizontal padding */
+            transition: color 0.3s ease;
+            margin: 0 0.3rem;  /* Added margin between nav items */
+        }
+        .nav-link:hover {
+            color: #ff4d4d !important;
+        }
+        .dropdown-menu {
+            border: none;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        .dropdown-item {
+            padding: 0.5rem 1rem;
+            transition: background-color 0.3s ease;
+        }
+        .dropdown-item:hover {
+            background-color: #ff4d4d;
+            color: #fff;
+        }
+        .form-control {
+            border: none;
+            border-radius: 20px;
+        }
+        .btn-outline-light {
+            border-radius: 20px;
+            padding: 0.375rem 1rem;
+        }
     </style>
 </head>
 <body class="bg-dark text-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-black">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-black sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="{% url 'home' %}"><span style="color: red;">A</span>nime<span style="color: red;">T</span>ower</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <span style="color: red;">A</span>nime<span style="color: red;">T</span>ower
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" aria-current="page" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Home
+                        </a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'category_detail' %}active{% endif %}" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
-                            Categories
+                        <a class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'category_detail' %}active{% endif %}" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-list"></i> Browse
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-dark">
+                        <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDropdown">
                             {% for category in categories %}
                                 <li><a class="dropdown-item" href="{% url 'category_detail' category.id %}">{{ category.name }}</a></li>
                             {% endfor %}
@@ -62,17 +111,23 @@
                     <input class="form-control me-2 bg-dark text-light" type="search" placeholder="Search for anime" aria-label="Search" name="q">
                     <button class="btn btn-outline-light" type="submit"><i class="fas fa-search"></i></button>
                 </form>
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                     {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <a href="{% url 'logout' %}" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                            <a href="{% url 'logout' %}?next={{ request.path|urlencode }}" class="nav-link">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'login' %}"><i class="fas fa-sign-in-alt"></i> Login</a>
+                            <a class="nav-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'login' %}?next={{ request.path|urlencode }}">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'register' %}"><i class="fas fa-user-plus"></i> Register</a>
+                            <a class="nav-link {% if request.resolver_match.url_name == 'register' %}active{% endif %}" href="{% url 'register' %}?next={{ request.path|urlencode }}">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
                         </li>
                     {% endif %}
                 </ul>
@@ -132,6 +187,22 @@
                 })
             })
             toastList.forEach(toast => toast.show())
+
+            // Add navbar hide/show functionality
+            const navbar = document.querySelector('.navbar');
+            let lastScrollTop = 0;
+
+            window.addEventListener('scroll', () => {
+                let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                if (scrollTop > lastScrollTop) {
+                    // Scrolling down
+                    navbar.classList.add('navbar-hidden');
+                } else {
+                    // Scrolling up
+                    navbar.classList.remove('navbar-hidden');
+                }
+                lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+            }, false);
         })
     </script>
 </body>

@@ -5,7 +5,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth.forms import AuthenticationForm
-from .forms import  OpinionForm
+from .forms import OpinionForm
 from .models import Anime, Category
 
 # Create your views here.
@@ -13,12 +13,12 @@ from .models import Anime, Category
 def home(request):
     categories = Category.objects.all()
     slider_anime = Anime.objects.order_by('-id')[:5]  # آخر 5 أنميات للسلايدر
-    latest_anime = Anime.objects.order_by('-id')[:6]  # آخر 6 أنميات بشكل عام
+    latest_anime = Anime.objects.order_by('-id')[:8]  # آخر 8 أنميات بشكل عام
     
-    # إنشاء قاموس لتخزين آخر 6 أنميات لكل تصنيف
+    # إنشاء قاموس لتخزين آخر 8 أنميات لكل تصنيف
     category_animes = {}
     for category in categories:
-        category_animes[category] = category.animes.order_by('-id')[:6]  # تغيير هنا من anime_set إلى animes
+        category_animes[category] = category.animes.order_by('-id')[:8]  # تغيير هنا من anime_set إلى animes
     
     return render(request, 'anime/home.html', {
         'categories': categories,
@@ -61,34 +61,36 @@ def add_opinion(request, anime_id):
     return redirect('anime_detail', anime_id=anime.id)
 
 def register(request):
+    next_page = request.GET.get('next') or request.session.get('next', 'home')
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
             auth_login(request, user)
             messages.success(request, 'تم إنشاء الحساب بنجاح!')
-            return redirect('home')
+            return redirect(next_page)
         else:
             for field, errors in form.errors.items():
                 for error in errors:
                     messages.error(request, f"{field}: {error}")
     else:
         form = UserCreationForm()
-    return render(request, 'anime/register.html', {'form': form})
+    return render(request, 'anime/register.html', {'form': form, 'next': next_page})
 
 def login(request):
+    next_page = request.GET.get('next') or request.session.get('next', 'home')
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
             auth_login(request, user)
             messages.success(request, 'تم تسجيل الدخول بنجاح!')
-            return redirect('home')
+            return redirect(next_page)
         else:
             messages.error(request, 'خطأ في اسم المستخدم أو كلمة المرور.')
     else:
         form = AuthenticationForm()
-    return render(request, 'anime/login.html', {'form': form})
+    return render(request, 'anime/login.html', {'form': form, 'next': next_page})
 
 def search_anime(request):
     query = request.GET.get('q')
@@ -100,6 +102,7 @@ def search_anime(request):
 
 # أضف هذه الوظيفة الجديدة في نهاية الملف
 def logout_view(request):
+    next_page = request.GET.get('next') or request.META.get('HTTP_REFERER', 'home')
     auth_logout(request)
     messages.success(request, 'تم تسجيل الخروج بنجاح!')
-    return redirect('home')
+    return redirect(next_page)
