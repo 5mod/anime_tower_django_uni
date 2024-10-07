@@ -1,12 +1,14 @@
 from django.contrib import messages
 from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import UserCreationForm
-from django.db.models import Q
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.db.models import Q, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
-from django.contrib.auth.forms import AuthenticationForm
 from .forms import OpinionForm
-from .models import Anime, Category
+from .models import Anime, Category, Opinion  # أضف Opinion هنا
+from django.http import HttpResponseRedirect, JsonResponse
+from django.urls import reverse
+from django.template.loader import render_to_string
 
 # Create your views here.
 
@@ -34,18 +36,29 @@ def category_detail(request, category_id):
 
 def anime_detail(request, anime_id):
     anime = get_object_or_404(Anime, id=anime_id)
-    opinions = anime.opinions.all()
+    opinions = anime.opinions.filter(parent=None).prefetch_related(
+        Prefetch('replies', queryset=Opinion.objects.order_by('created_at'))
+    ).order_by('-created_at')
+    
     if request.method == 'POST':
         opinion_form = OpinionForm(request.POST)
         if opinion_form.is_valid():
             new_opinion = opinion_form.save(commit=False)
             new_opinion.anime = anime
             new_opinion.user = request.user
+            parent_id = request.POST.get('parent_id')
+            if parent_id:
+                new_opinion.parent = Opinion.objects.get(id=parent_id)
             new_opinion.save()
             return redirect('anime_detail', anime_id=anime.id)
     else:
         opinion_form = OpinionForm()
-    return render(request, 'anime/anime_detail.html', {'anime': anime, 'opinions': opinions, 'opinion_form': opinion_form})
+    
+    return render(request, 'anime/anime_detail.html', {
+        'anime': anime,
+        'opinions': opinions,
+        'opinion_form': opinion_form
+    })
 
 @login_required
 def add_opinion(request, anime_id):
@@ -56,19 +69,29 @@ def add_opinion(request, anime_id):
             opinion = form.save(commit=False)
             opinion.anime = anime
             opinion.user = request.user
+            parent_id = request.POST.get('parent_id')
+            if parent_id:
+                opinion.parent = Opinion.objects.get(id=parent_id)
             opinion.save()
-            return redirect('anime_detail', anime_id=anime.id)
-    return redirect('anime_detail', anime_id=anime.id)
+            
+            # Render the new opinion as HTML
+            opinion_html = render_to_string('anime/opinion_tree.html', {'opinion': opinion, 'user': request.user})
+            
+            return JsonResponse({
+                'success': True,
+                'opinion_html': opinion_html
+            })
+    return JsonResponse({'success': False})
 
 def register(request):
-    next_page = request.GET.get('next') or request.session.get('next', 'home')
+    next_page = request.GET.get('next') or request.POST.get('next') or reverse('home')
     if request.method == 'POST':
         form = UserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
             auth_login(request, user)
             messages.success(request, 'تم إنشاء الحساب بنجاح!')
-            return redirect(next_page)
+            return HttpResponseRedirect(next_page)
         else:
             for field, errors in form.errors.items():
                 for error in errors:
@@ -78,14 +101,14 @@ def register(request):
     return render(request, 'anime/register.html', {'form': form, 'next': next_page})
 
 def login(request):
-    next_page = request.GET.get('next') or request.session.get('next', 'home')
+    next_page = request.GET.get('next') or request.POST.get('next') or reverse('home')
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
             auth_login(request, user)
             messages.success(request, 'تم تسجيل الدخول بنجاح!')
-            return redirect(next_page)
+            return HttpResponseRedirect(next_page)
         else:
             messages.error(request, 'خطأ في اسم المستخدم أو كلمة المرور.')
     else:
@@ -102,7 +125,13 @@ def search_anime(request):
 
 # أضف هذه الوظيفة الجديدة في نهاية الملف
 def logout_view(request):
-    next_page = request.GET.get('next') or request.META.get('HTTP_REFERER', 'home')
+    next_page = request.GET.get('next') or reverse('home')
     auth_logout(request)
     messages.success(request, 'تم تسجيل الخروج بنجاح!')
-    return redirect(next_page)
+    return HttpResponseRedirect(next_page)
+
+# أضف هذه الدالة الجديدة
+def store_next_page(request):
+    next_page = request.GET.get('next', 'home')
+    request.session['next'] = next_page
+    return redirect('login')

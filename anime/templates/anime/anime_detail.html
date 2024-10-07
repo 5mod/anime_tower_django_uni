@@ -1,4 +1,5 @@
 {% extends 'anime/base.html' %}
+{% load static %}
 
 {% block title %}{{ anime.title }} - AnimeTower{% endblock %}
 
@@ -21,15 +22,11 @@
         <div class="card-header bg-black text-danger">
             <h2 class="mb-0"><i class="fas fa-comments me-2"></i>Opinions</h2>
         </div>
-        <div class="card-body">
+        <div class="card-body" id="opinions-container">
             {% for opinion in opinions %}
-                <div class="mb-3 pb-3 border-bottom border-secondary">
-                    <h5 class="card-title text-light"><i class="fas fa-user-circle me-2 text-primary"></i>{{ opinion.user.username }}</h5>
-                    <p class="card-text text-light">{{ opinion.content }}</p>
-                    <p class="card-text"><small class="text-info"><i class="far fa-clock me-1"></i>{{ opinion.created_at|date:"F d, Y H:i" }}</small></p>
-                </div>
+                {% include 'anime/opinion_tree.html' with opinion=opinion %}
             {% empty %}
-                <p class="text-muted">No opinions yet. Be the first to share your thoughts!</p>
+                <p class="text-muted" id="no-opinions-message">No opinions yet. Be the first to share your thoughts!</p>
             {% endfor %}
         </div>
     </div>
@@ -40,11 +37,11 @@
                 <h3 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add Your Opinion</h3>
             </div>
             <div class="card-body">
-                <form method="post" action="{% url 'add_opinion' anime.id %}">
+                <form id="opinion-form" method="post" action="{% url 'add_opinion' anime.id %}">
                     {% csrf_token %}
                     <div class="form-group mb-3">
-                        <label for="{{ opinion_form.content.id_for_label }}" class="text-light">{{ opinion_form.content.label }}</label>
-                        <textarea name="{{ opinion_form.content.name }}" id="{{ opinion_form.content.id_for_label }}" class="form-control bg-dark text-light border-secondary" rows="3">{{ opinion_form.content.value|default_if_none:'' }}</textarea>
+                        <label for="{{ opinion_form.content.id_for_label }}" class="text-light mb-2">{{ opinion_form.content.label }}</label>
+                        <textarea name="{{ opinion_form.content.name }}" id="{{ opinion_form.content.id_for_label }}" class="form-control bg-dark text-light" rows="1" style="border: 2px solid #6c757d; border-radius: 5px; resize: vertical;" placeholder="Share your thoughts about {{ anime.title }}...">{{ opinion_form.content.value|default_if_none:'' }}</textarea>
                     </div>
                     <button type="submit" class="btn btn-danger"><i class="fas fa-paper-plane me-2"></i>Submit Opinion</button>
                 </form>
@@ -52,7 +49,86 @@
         </div>
     {% else %}
         <div class="alert alert-danger" role="alert">
-            <i class="fas fa-info-circle me-2"></i>Please <a href="{% url 'login' %}" class="alert-link">login</a> to add your opinion.
+            <i class="fas fa-info-circle me-2"></i>Please <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="alert-link">login</a> to add your opinion.
         </div>
     {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const opinionForm = document.getElementById('opinion-form');
+    const opinionsContainer = document.getElementById('opinions-container');
+    const noOpinionsMessage = document.getElementById('no-opinions-message');
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    function initReplyButtons() {
+        document.querySelectorAll('.reply-btn').forEach(button => {
+            button.removeEventListener('click', toggleReplyForm);
+            button.addEventListener('click', toggleReplyForm);
+        });
+    }
+
+    function toggleReplyForm(e) {
+        e.preventDefault();
+        const replyForm = this.nextElementSibling;
+        if (replyForm.style.display === 'none' || replyForm.style.display === '') {
+            replyForm.style.display = 'block';
+        } else {
+            replyForm.style.display = 'none';
+        }
+    }
+
+    function submitOpinion(form) {
+        const formData = new FormData(form);
+        axios.post(form.action, formData, {
+            headers: {
+                'X-CSRFToken': csrftoken
+            }
+        })
+        .then(function (response) {
+            if (response.data.success) {
+                if (noOpinionsMessage) {
+                    noOpinionsMessage.remove();
+                }
+                if (form.classList.contains('reply-form')) {
+                    const parentOpinion = form.closest('.opinion-item');
+                    let repliesContainer = parentOpinion.querySelector('.replies-container');
+                    if (!repliesContainer) {
+                        repliesContainer = document.createElement('div');
+                        repliesContainer.className = 'replies-container mt-3 ms-4';
+                        parentOpinion.appendChild(repliesContainer);
+                    }
+                    repliesContainer.insertAdjacentHTML('beforeend', response.data.opinion_html);
+                    form.style.display = 'none'; // Hide only reply forms
+                } else {
+                    opinionsContainer.insertAdjacentHTML('afterbegin', response.data.opinion_html);
+                }
+                form.reset();
+                initReplyButtons();
+            }
+        })
+        .catch(function (error) {
+            console.error('Error:', error);
+        });
+    }
+
+    if (opinionForm) {
+        opinionForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitOpinion(this);
+        });
+    }
+
+    document.addEventListener('submit', function(e) {
+        if (e.target.classList.contains('reply-form')) {
+            e.preventDefault();
+            submitOpinion(e.target);
+        }
+    });
+
+    initReplyButtons();
+});
+</script>
 {% endblock %}

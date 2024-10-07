@@ -131,9 +131,6 @@ MEDIA_ROOT = BASE_DIR / 'anime' / 'media'
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# أضف هذه الإعدادات في نهاية الملف
-LOGIN_REDIRECT_URL = 'home'
-LOGOUT_REDIRECT_URL = 'home'
 
 from django.contrib.messages import constants as messages
 
