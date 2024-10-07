@@ -2,7 +2,20 @@ body {
     background-color: #121212;
     color: #ffffff;
 }
-
+form input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid #6c757d;
+    background-color: #495057;
+    color: #fff;
+}
+form label {
+    color: #fff;
+    margin-bottom: 5px;
+    display: block;
+}
 .navbar {
     box-shadow: 0 2px 4px rgba(0,0,0,.1);
 }

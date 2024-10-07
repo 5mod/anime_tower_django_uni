@@ -9,11 +9,36 @@
             <div class="col-md-6">
                 <form method="post" class="bg-dark p-4 rounded shadow">
                     {% csrf_token %}
-                    {{ form.as_p }}
+                    <div class="form-group mb-3">
+                        <label for="{{ form.username.id_for_label }}"><i class="bi bi-person"></i> {{ form.username.label }}</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="{{ form.password.id_for_label }}"><i class="bi bi-lock"></i> {{ form.password.label }}</label>
+                        {{ form.password }}
+                    </div>
                     <button type="submit" class="btn btn-primary w-100">تسجيل الدخول</button>
                 </form>
                 <p class="text-center mt-3">ليس لديك حساب؟ <a href="{% url 'register' %}">سجل الآن</a></p>
             </div>
         </div>
     </div>
+{% endblock %}
+{% block extra_css %}
+<style>
+    form input {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 5px;
+        border: 1px solid #6c757d;
+        background-color: #495057;
+        color: #fff;
+    }
+    form label {
+        color: #fff;
+        margin-bottom: 5px;
+        display: block;
+    }
+</style>
 {% endblock %}

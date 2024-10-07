@@ -4,8 +4,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-
-from .forms import AnimeForm, CategoryForm, CommentForm
+from django.contrib.auth.forms import AuthenticationForm
+from .forms import  CommentForm, UserRegisterForm
 from .models import Anime, Category, User
 
 # Create your views here.
@@ -62,7 +62,7 @@ def add_comment(request, anime_id):
 
 def register(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = UserRegisterForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
@@ -71,6 +71,18 @@ def register(request):
     else:
         form = UserCreationForm()
     return render(request, 'anime/register.html', {'form': form})
+
+def login(request):
+    if request.method == 'POST':
+        form = AuthenticationForm(request.POST)
+        if form.is_valid():
+            user = form.get_user()
+            login(request, user)
+            messages.success(request, 'Logged in successfully!')
+            return redirect('home')
+    else:
+        form = AuthenticationForm()
+    return render(request, 'anime/login.html', {'form': form})
 
 def search_anime(request):
     query = request.GET.get('q')
