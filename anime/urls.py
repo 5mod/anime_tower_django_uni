@@ -9,6 +9,6 @@ urlpatterns = [
     path('login/', views.login, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('register/', views.register, name='register'),
-    path('anime/<int:anime_id>/add_comment/', views.add_comment, name='add_comment'),
+    path('anime/<int:anime_id>/add_opinion/', views.add_opinion, name='add_opinion'),
     path('search/', views.search_anime, name='search_anime'),
 ]

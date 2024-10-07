@@ -3,41 +3,56 @@
 {% block title %}{{ anime.title }} - AnimeTower{% endblock %}
 
 {% block content %}
-    <div class="row">
+    <div class="row mb-5">
         <div class="col-md-4">
-            <img src="{{ anime.poster.url }}" alt="{{ anime.title }} poster" class="img-fluid rounded mb-3 shadow">
+            <img src="{{ anime.poster.url }}" alt="{{ anime.title }} poster" class="img-fluid rounded shadow-lg">
         </div>
         <div class="col-md-8">
             <h1 class="mb-3">{{ anime.title }}</h1>
             <p><strong>Category:</strong> <span class="badge bg-primary">{{ anime.category.name }}</span></p>
-            <p><strong>Rating:</strong> {{ anime.rating }} <i class="fas fa-star text-warning"></i></p>
+            <p><strong>Rating:</strong> <span class="text-warning">{{ anime.rating }}</span> <i class="fas fa-star text-warning"></i></p>
             <p><strong>Episodes:</strong> {{ anime.episodes }}</p>
-            <p>{{ anime.description }}</p>
-            <button class="btn btn-outline-light mt-3">Watch Now</button>
+            <p class="text-light">{{ anime.description }}</p>
+            <button class="btn btn-outline-danger mt-3"><i class="fas fa-play me-2"></i>Watch Now</button>
         </div>
     </div>
     
-    <h2 class="mt-5 mb-4">Comments</h2>
-    {% for comment in comments %}
-        <div class="card mb-3 bg-dark text-light border-secondary">
-            <div class="card-body">
-                <h5 class="card-title">{{ comment.user.username }}</h5>
-                <p class="card-text">{{ comment.content }}</p>
-                <p class="card-text"><small class="text-muted">{{ comment.created_at }}</small></p>
-            </div>
+    <div class="card bg-dark border-secondary mb-4">
+        <div class="card-header bg-black text-danger">
+            <h2 class="mb-0"><i class="fas fa-comments me-2"></i>Opinions</h2>
         </div>
-    {% empty %}
-        <p>No comments yet.</p>
-    {% endfor %}
+        <div class="card-body">
+            {% for opinion in opinions %}
+                <div class="mb-3 pb-3 border-bottom border-secondary">
+                    <h5 class="card-title text-light"><i class="fas fa-user-circle me-2 text-primary"></i>{{ opinion.user.username }}</h5>
+                    <p class="card-text text-light">{{ opinion.content }}</p>
+                    <p class="card-text"><small class="text-info"><i class="far fa-clock me-1"></i>{{ opinion.created_at|date:"F d, Y H:i" }}</small></p>
+                </div>
+            {% empty %}
+                <p class="text-muted">No opinions yet. Be the first to share your thoughts!</p>
+            {% endfor %}
+        </div>
+    </div>
 
     {% if user.is_authenticated %}
-        <h3 class="mt-4">Add a Comment</h3>
-        <form method="post" action="{% url 'add_comment' anime.id %}">
-            {% csrf_token %}
-            {{ comment_form.as_p }}
-            <button type="submit" class="btn btn-primary">Submit Comment</button>
-        </form>
+        <div class="card bg-dark border-secondary">
+            <div class="card-header bg-black text-danger">
+                <h3 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add Your Opinion</h3>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'add_opinion' anime.id %}">
+                    {% csrf_token %}
+                    <div class="form-group mb-3">
+                        <label for="{{ opinion_form.content.id_for_label }}" class="text-light">{{ opinion_form.content.label }}</label>
+                        <textarea name="{{ opinion_form.content.name }}" id="{{ opinion_form.content.id_for_label }}" class="form-control bg-dark text-light border-secondary" rows="3">{{ opinion_form.content.value|default_if_none:'' }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger"><i class="fas fa-paper-plane me-2"></i>Submit Opinion</button>
+                </form>
+            </div>
+        </div>
     {% else %}
-        <p>Please <a href="{% url 'login' %}">login</a> to add a comment.</p>
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-info-circle me-2"></i>Please <a href="{% url 'login' %}" class="alert-link">login</a> to add your opinion.
+        </div>
     {% endif %}
 {% endblock %}

@@ -5,7 +5,7 @@ from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth.forms import AuthenticationForm
-from .forms import  CommentForm
+from .forms import  OpinionForm
 from .models import Anime, Category
 
 # Create your views here.
@@ -18,7 +18,7 @@ def home(request):
     # إنشاء قاموس لتخزين آخر 6 أنميات لكل تصنيف
     category_animes = {}
     for category in categories:
-        category_animes[category] = category.anime_set.order_by('-id')[:6]
+        category_animes[category] = category.animes.order_by('-id')[:6]  # تغيير هنا من anime_set إلى animes
     
     return render(request, 'anime/home.html', {
         'categories': categories,
@@ -29,34 +29,34 @@ def home(request):
 
 def category_detail(request, category_id):
     category = get_object_or_404(Category, id=category_id)
-    animes = category.anime_set.all()
+    animes = category.animes.all()  # تغيير هنا من anime_set إلى animes
     return render(request, 'anime/category_detail.html', {'category': category, 'animes': animes})
 
 def anime_detail(request, anime_id):
     anime = get_object_or_404(Anime, id=anime_id)
-    comments = anime.comments.all()
+    opinions = anime.opinions.all()
     if request.method == 'POST':
-        comment_form = CommentForm(request.POST)
-        if comment_form.is_valid():
-            new_comment = comment_form.save(commit=False)
-            new_comment.anime = anime
-            new_comment.user = request.user
-            new_comment.save()
+        opinion_form = OpinionForm(request.POST)
+        if opinion_form.is_valid():
+            new_opinion = opinion_form.save(commit=False)
+            new_opinion.anime = anime
+            new_opinion.user = request.user
+            new_opinion.save()
             return redirect('anime_detail', anime_id=anime.id)
     else:
-        comment_form = CommentForm()
-    return render(request, 'anime/anime_detail.html', {'anime': anime, 'comments': comments, 'comment_form': comment_form})
+        opinion_form = OpinionForm()
+    return render(request, 'anime/anime_detail.html', {'anime': anime, 'opinions': opinions, 'opinion_form': opinion_form})
 
 @login_required
-def add_comment(request, anime_id):
+def add_opinion(request, anime_id):
     anime = get_object_or_404(Anime, id=anime_id)
     if request.method == 'POST':
-        form = CommentForm(request.POST)
+        form = OpinionForm(request.POST)
         if form.is_valid():
-            comment = form.save(commit=False)
-            comment.anime = anime
-            comment.user = request.user
-            comment.save()
+            opinion = form.save(commit=False)
+            opinion.anime = anime
+            opinion.user = request.user
+            opinion.save()
             return redirect('anime_detail', anime_id=anime.id)
     return redirect('anime_detail', anime_id=anime.id)
 
