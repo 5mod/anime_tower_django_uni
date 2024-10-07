@@ -35,9 +35,9 @@ INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
-    "django.contrib.messages",
+    "django.contrib.messages",  # تأكد من وجود هذا السطر مرة واحدة فقط
     "django.contrib.staticfiles",
-    "anime",  # أضف تطبيق anime هنا
+    "anime",  # تطبيق anime
 ]
 
 MIDDLEWARE = [
@@ -134,3 +134,13 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # أضف هذه الإعدادات في نهاية الملف
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
+
+from django.contrib.messages import constants as messages
+
+MESSAGE_TAGS = {
+    messages.DEBUG: 'debug',
+    messages.INFO: 'info',
+    messages.SUCCESS: 'success',
+    messages.WARNING: 'warning',
+    messages.ERROR: 'error',
+}

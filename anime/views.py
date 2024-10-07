@@ -1,12 +1,12 @@
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth.forms import AuthenticationForm
-from .forms import  CommentForm, UserRegisterForm
-from .models import Anime, Category, User
+from .forms import  CommentForm
+from .models import Anime, Category
 
 # Create your views here.
 
@@ -62,24 +62,30 @@ def add_comment(request, anime_id):
 
 def register(request):
     if request.method == 'POST':
-        form = UserRegisterForm(request.POST)
+        form = UserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
-            messages.success(request, 'Account created successfully!')
+            auth_login(request, user)
+            messages.success(request, 'تم إنشاء الحساب بنجاح!')
             return redirect('home')
+        else:
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f"{field}: {error}")
     else:
         form = UserCreationForm()
     return render(request, 'anime/register.html', {'form': form})
 
 def login(request):
     if request.method == 'POST':
-        form = AuthenticationForm(request.POST)
+        form = AuthenticationForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
-            login(request, user)
-            messages.success(request, 'Logged in successfully!')
+            auth_login(request, user)
+            messages.success(request, 'تم تسجيل الدخول بنجاح!')
             return redirect('home')
+        else:
+            messages.error(request, 'خطأ في اسم المستخدم أو كلمة المرور.')
     else:
         form = AuthenticationForm()
     return render(request, 'anime/login.html', {'form': form})
@@ -91,3 +97,9 @@ def search_anime(request):
     else:
         results = []
     return render(request, 'anime/search_results.html', {'results': results, 'query': query})
+
+# أضف هذه الوظيفة الجديدة في نهاية الملف
+def logout_view(request):
+    auth_logout(request)
+    messages.success(request, 'تم تسجيل الخروج بنجاح!')
+    return redirect('home')
