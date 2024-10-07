@@ -10,4 +10,7 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('anime/<int:anime_id>/add_opinion/', views.add_opinion, name='add_opinion'),
     path('search/', views.search_anime, name='search_anime'),
+    path('anime/<int:anime_id>/load_more_opinions/', views.load_more_opinions, name='load_more_opinions'),
+    path('opinion/<int:opinion_id>/load_more_replies/', views.load_more_replies, name='load_more_replies'),
+    path('anime/<int:anime_id>/episodes/', views.anime_episodes, name='anime_episodes'),
 ]

@@ -1,33 +1,47 @@
-<div class="opinion-item mb-3 {% if not opinion.parent %}border-bottom border-secondary pb-3{% endif %}">
-    <div class="opinion-content">
-        <h5 class="card-title text-light">
-            {% if opinion.parent %}
-                <i class="fas fa-reply me-2 text-secondary"></i>
-            {% endif %}
-            <i class="fas fa-user-circle me-2 text-primary"></i>{{ opinion.user.username }}
-        </h5>
-        <p class="card-text text-light">{{ opinion.content }}</p>
-        <p class="card-text"><small class="text-info"><i class="far fa-clock me-1"></i>{{ opinion.created_at|date:"F d, Y H:i" }}</small></p>
-        
-        {% if user.is_authenticated %}
-            <button class="btn btn-sm btn-outline-primary reply-btn" data-opinion-id="{{ opinion.id }}">Reply</button>
+{% if is_reply %}
+    {% for opinion in opinions %}
+        {% include 'anime/opinion_tree.html' with opinion=opinion is_reply=False parent_id=parent_id %}
+    {% endfor %}
+{% else %}
+    <div class="opinion-item mb-3 {% if not opinion.parent %}border-bottom border-secondary pb-3{% endif %}" data-opinion-id="{{ opinion.id }}">
+        <div class="opinion-content">
+            <h5 class="card-title text-light">
+                {% if opinion.parent %}
+                    <i class="fas fa-reply me-2 text-secondary"></i>
+                {% endif %}
+                <i class="fas fa-user-circle me-2 text-primary"></i>{{ opinion.user.username }}
+            </h5>
+            <p class="card-text text-light">{{ opinion.content }}</p>
+            <p class="card-text"><small class="text-info"><i class="far fa-clock me-1"></i>{{ opinion.created_at|date:"F d, Y H:i" }}</small></p>
             
-            <form method="post" action="{% url 'add_opinion' opinion.anime.id %}" class="mt-2 reply-form" style="display: none;">
-                {% csrf_token %}
-                <input type="hidden" name="parent_id" value="{{ opinion.id }}">
-                <div class="form-group">
-                    <textarea name="content" class="form-control bg-dark text-light" rows="2" placeholder="Your reply..." style="border: 1px solid #fff; border-radius: 5px;"></textarea>
-                </div>
-                <button type="submit" class="btn btn-sm btn-primary mt-2">Submit Reply</button>
-            </form>
+            {% if user.is_authenticated %}
+                <button class="btn btn-sm btn-outline-primary reply-btn" data-opinion-id="{{ opinion.id }}">Reply</button>
+                
+                <form method="post" action="{% url 'add_opinion' opinion.anime.id %}" class="mt-2 reply-form" style="display: none;">
+                    {% csrf_token %}
+                    <input type="hidden" name="parent_id" value="{{ opinion.id }}">
+                    <div class="form-group">
+                        <textarea name="content" class="form-control bg-dark text-light" rows="2" placeholder="Your reply..." style="border: 1px solid #fff; border-radius: 5px;"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary mt-2">Submit Reply</button>
+                </form>
+            {% endif %}
+        </div>
+        
+        {% if opinion.replies.all %}
+            <div class="replies-container mt-3 ms-4" id="replies-{{ opinion.id }}">
+                {% for reply in opinion.replies.all|slice:":2" %}
+                    {% include 'anime/opinion_tree.html' with opinion=reply is_reply=False %}
+                {% endfor %}
+            </div>
+            {% if opinion.replies.all|length > 2 %}
+                <button class="btn btn-sm btn-outline-secondary load-more-replies" data-opinion-id="{{ opinion.id }}" data-page="2">
+                    Show more replies ({{ opinion.replies.all|length|add:"-2" }})
+                </button>
+                <button class="btn btn-sm btn-outline-secondary show-less-replies d-none" data-opinion-id="{{ opinion.id }}">
+                    Show less replies
+                </button>
+            {% endif %}
         {% endif %}
     </div>
-    
-    {% if opinion.replies.all %}
-        <div class="replies-container mt-3 ms-4">
-            {% for reply in opinion.replies.all %}
-                {% include 'anime/opinion_tree.html' with opinion=reply %}
-            {% endfor %}
-        </div>
-    {% endif %}
-</div>
+{% endif %}

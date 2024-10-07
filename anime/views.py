@@ -9,6 +9,7 @@ from .models import Anime, Category, Opinion  # أضف Opinion هنا
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
 from django.template.loader import render_to_string
+from django.core.paginator import Paginator
 
 # Create your views here.
 
@@ -40,6 +41,10 @@ def anime_detail(request, anime_id):
         Prefetch('replies', queryset=Opinion.objects.order_by('created_at'))
     ).order_by('-created_at')
     
+    paginator = Paginator(opinions, 10)  # Show 10 opinions per page
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
     if request.method == 'POST':
         opinion_form = OpinionForm(request.POST)
         if opinion_form.is_valid():
@@ -56,7 +61,7 @@ def anime_detail(request, anime_id):
     
     return render(request, 'anime/anime_detail.html', {
         'anime': anime,
-        'opinions': opinions,
+        'page_obj': page_obj,
         'opinion_form': opinion_form
     })
 
@@ -135,3 +140,57 @@ def store_next_page(request):
     next_page = request.GET.get('next', 'home')
     request.session['next'] = next_page
     return redirect('login')
+
+# Add this new view
+def load_more_opinions(request, anime_id):
+    anime = get_object_or_404(Anime, id=anime_id)
+    opinions = anime.opinions.filter(parent=None).prefetch_related(
+        Prefetch('replies', queryset=Opinion.objects.order_by('created_at'))
+    ).order_by('-created_at')
+    
+    paginator = Paginator(opinions, 10)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    opinions_html = render_to_string('anime/opinions_list.html', {'page_obj': page_obj, 'user': request.user})
+    
+    return JsonResponse({
+        'opinions_html': opinions_html,
+        'has_next': page_obj.has_next(),
+        'next_page_number': page_obj.next_page_number() if page_obj.has_next() else None,
+    })
+
+# تعديل الدالة load_more_replies
+def load_more_replies(request, opinion_id):
+    print(f"Loading more replies for opinion: {opinion_id}")
+    parent_opinion = get_object_or_404(Opinion, id=opinion_id)
+    replies = parent_opinion.replies.all().prefetch_related(
+        Prefetch('replies', queryset=Opinion.objects.order_by('created_at'))
+    ).order_by('created_at')
+    
+    paginator = Paginator(replies, 2)  # تحميل ردين في كل مرة
+    page_number = request.GET.get('page', 1)
+    page_obj = paginator.get_page(page_number)
+    
+    print(f"Page number: {page_number}, Has next: {page_obj.has_next()}")
+    
+    replies_html = render_to_string('anime/opinion_tree.html', {
+        'opinions': page_obj,
+        'user': request.user,
+        'is_reply': True,
+        'parent_id': parent_opinion.id
+    })
+    
+    response_data = {
+        'replies_html': replies_html,
+        'has_next': page_obj.has_next(),
+        'next_page_number': page_obj.next_page_number() if page_obj.has_next() else None,
+        'remaining_replies': paginator.count - (int(page_number) * 2),
+    }
+    print("Response data:", response_data)
+    return JsonResponse(response_data)
+
+def anime_episodes(request, anime_id):
+    anime = get_object_or_404(Anime, id=anime_id)
+    episodes = anime.episodes.all()
+    return render(request, 'anime/anime_episodes.html', {'anime': anime, 'episodes': episodes})

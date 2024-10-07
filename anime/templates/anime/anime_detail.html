@@ -14,7 +14,7 @@
             <p><strong>Rating:</strong> <span class="text-warning">{{ anime.rating }}</span> <i class="fas fa-star text-warning"></i></p>
             <p><strong>Episodes:</strong> {{ anime.episodes }}</p>
             <p class="text-light">{{ anime.description }}</p>
-            <button class="btn btn-outline-danger mt-3"><i class="fas fa-play me-2"></i>Watch Now</button>
+            <a href="{% url 'anime_episodes' anime.id %}" class="btn btn-outline-danger mt-3"><i class="fas fa-play me-2"></i>Watch Now</a>
         </div>
     </div>
     
@@ -23,11 +23,13 @@
             <h2 class="mb-0"><i class="fas fa-comments me-2"></i>Opinions</h2>
         </div>
         <div class="card-body" id="opinions-container">
-            {% for opinion in opinions %}
-                {% include 'anime/opinion_tree.html' with opinion=opinion %}
-            {% empty %}
-                <p class="text-muted" id="no-opinions-message">No opinions yet. Be the first to share your thoughts!</p>
-            {% endfor %}
+            {% include 'anime/opinions_list.html' with page_obj=page_obj %}
+        </div>
+        <div class="text-center mb-3">
+            {% if page_obj.has_next %}
+                <button id="load-more-btn" class="btn btn-outline-primary" data-page="{{ page_obj.next_page_number }}">Load More</button>
+            {% endif %}
+            <button id="show-less-btn" class="btn btn-outline-secondary d-none">Show Less</button>
         </div>
     </div>
 
@@ -62,6 +64,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const opinionsContainer = document.getElementById('opinions-container');
     const noOpinionsMessage = document.getElementById('no-opinions-message');
     const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const loadMoreBtn = document.getElementById('load-more-btn');
+    const showLessBtn = document.getElementById('show-less-btn');
+    let originalOpinions = null;
 
     function initReplyButtons() {
         document.querySelectorAll('.reply-btn').forEach(button => {
@@ -98,6 +103,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (!repliesContainer) {
                         repliesContainer = document.createElement('div');
                         repliesContainer.className = 'replies-container mt-3 ms-4';
+                        repliesContainer.id = `replies-${parentOpinion.dataset.opinionId}`;
                         parentOpinion.appendChild(repliesContainer);
                     }
                     repliesContainer.insertAdjacentHTML('beforeend', response.data.opinion_html);
@@ -106,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     opinionsContainer.insertAdjacentHTML('afterbegin', response.data.opinion_html);
                 }
                 form.reset();
-                initReplyButtons();
+                initAllButtons();
             }
         })
         .catch(function (error) {
@@ -128,7 +134,121 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    initReplyButtons();
+    function initLoadMoreRepliesButtons() {
+        console.log('Initializing load more replies buttons');
+        document.querySelectorAll('.load-more-replies').forEach(button => {
+            button.removeEventListener('click', loadMoreReplies);
+            button.addEventListener('click', loadMoreReplies);
+        });
+        document.querySelectorAll('.show-less-replies').forEach(button => {
+            button.removeEventListener('click', showLessReplies);
+            button.addEventListener('click', showLessReplies);
+        });
+    }
+
+    function loadMoreReplies(e) {
+        e.preventDefault();
+        const button = this;
+        const opinionId = button.dataset.opinionId;
+        const repliesContainer = button.previousElementSibling;
+        const page = button.dataset.page || 2;
+
+        console.log('Loading more replies for opinion:', opinionId, 'Page:', page);
+
+        axios.get(`/opinion/${opinionId}/load_more_replies/?page=${page}`)
+            .then(function (response) {
+                console.log('Response received:', response.data);
+                if (response.data.replies_html) {
+                    repliesContainer.insertAdjacentHTML('beforeend', response.data.replies_html);
+                    if (response.data.has_next) {
+                        button.dataset.page = response.data.next_page_number;
+                        button.textContent = `Show more replies (${response.data.remaining_replies})`;
+                    } else {
+                        button.style.display = 'none';
+                    }
+                    button.nextElementSibling.classList.remove('d-none'); // Show the "Show less" button
+                    initAllButtons();
+                } else {
+                    console.error('No replies HTML in the response');
+                }
+            })
+            .catch(function (error) {
+                console.error('Error:', error);
+                if (error.response) {
+                    console.error('Response data:', error.response.data);
+                    console.error('Response status:', error.response.status);
+                    console.error('Response headers:', error.response.headers);
+                }
+                alert('An error occurred while loading more replies. Please try again.');
+            });
+    }
+
+    function showLessReplies(e) {
+        e.preventDefault();
+        const button = this;
+        const opinionId = button.dataset.opinionId;
+        const repliesContainer = document.getElementById(`replies-${opinionId}`);
+        const loadMoreButton = button.previousElementSibling;
+
+        // Keep only the first two replies
+        const replies = repliesContainer.querySelectorAll(':scope > .opinion-item');
+        for (let i = 2; i < replies.length; i++) {
+            replies[i].remove();
+        }
+
+        // Reset the "Load more" button
+        loadMoreButton.style.display = 'inline-block';
+        loadMoreButton.dataset.page = '2';
+        loadMoreButton.textContent = `Show more replies (${replies.length - 2})`;
+
+        // Hide the "Show less" button
+        button.classList.add('d-none');
+    }
+
+    // تأكد من استدعاء هذه الوظائف عند تحميل الصفحة وبعد إضافة آراء جديدة
+    function initAllButtons() {
+        console.log('Initializing all buttons');
+        initReplyButtons();
+        initLoadMoreRepliesButtons();
+    }
+
+    // استدعاء initAllButtons مباشرة بعد تحميل الصفحة
+    initAllButtons();
+
+    if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', function() {
+            const nextPage = this.dataset.page;
+            axios.get(`/anime/{{ anime.id }}/load_more_opinions/?page=${nextPage}`)
+                .then(function (response) {
+                    if (!originalOpinions) {
+                        originalOpinions = opinionsContainer.innerHTML;
+                    }
+                    opinionsContainer.insertAdjacentHTML('beforeend', response.data.opinions_html);
+                    if (response.data.has_next) {
+                        loadMoreBtn.dataset.page = response.data.next_page_number;
+                    } else {
+                        loadMoreBtn.style.display = 'none';
+                    }
+                    showLessBtn.classList.remove('d-none');
+                    initAllButtons();
+                })
+                .catch(function (error) {
+                    console.error('Error:', error);
+                });
+        });
+    }
+
+    if (showLessBtn) {
+        showLessBtn.addEventListener('click', function() {
+            if (originalOpinions) {
+                opinionsContainer.innerHTML = originalOpinions;
+                loadMoreBtn.style.display = 'inline-block';
+                loadMoreBtn.dataset.page = '2';
+                showLessBtn.classList.add('d-none');
+                initAllButtons();
+            }
+        });
+    }
 });
 </script>
 {% endblock %}

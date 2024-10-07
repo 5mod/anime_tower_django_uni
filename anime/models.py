@@ -25,7 +25,7 @@ class Anime(models.Model):
             MaxValueValidator(10.0, message="التقييم يجب أن يكون 10.0 على الأكثر")
         ]
     )
-    episodes = models.IntegerField()
+    episode_count = models.IntegerField()  # تم تغيير الاسم من 'episodes' إلى 'episode_count'
     poster = models.ImageField(upload_to='posters/', null=True, blank=True)  # This will store images in media/posters/
     
     def __str__(self):
@@ -37,6 +37,18 @@ def delete_anime_poster(sender, instance, **kwargs):
     if instance.poster:
         if os.path.isfile(instance.poster.path):
             os.remove(instance.poster.path)
+
+class Episode(models.Model):
+    anime = models.ForeignKey(Anime, related_name='episodes', on_delete=models.CASCADE)
+    number = models.IntegerField()
+    watch_link = models.URLField()
+    download_link = models.URLField()
+
+    class Meta:
+        ordering = ['number']
+
+    def __str__(self):
+        return f"{self.anime.title} - Episode {self.number}"
 
 class Opinion(models.Model):
     anime = models.ForeignKey(Anime, on_delete=models.CASCADE, related_name='opinions')

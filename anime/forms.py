@@ -30,7 +30,7 @@ class OpinionForm(forms.ModelForm):
 class AnimeForm(forms.ModelForm):
     class Meta:
         model = Anime
-        fields = ['title', 'description', 'category', 'rating', 'episodes', 'poster']
+        fields = ['title', 'description', 'category', 'rating', 'episode_count', 'poster']
         widgets = {
-            'rating': forms.NumberInput(attrs={'step': '0.1', 'min': '1', 'max': '10'})
+            'description': forms.Textarea(attrs={'rows': 3}),
         }
