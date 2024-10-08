@@ -1,9 +1,9 @@
 {% extends 'anime/base.html' %}
 
-{% block title %}Home - AnimeTower{% endblock %}
+{% block title %}الصفحة الرئيسية - AnimeTower{% endblock %}
 
 {% block content %}
-<h1 class="text-center mb-5" style="margin-bottom: -1rem !important;">Welcome to <span style="color: red;">A</span>nime<span style="color: red;">T</span>ower</h1>
+<h1 class="text-center mb-5" style="margin-bottom: -1rem !important;">مرحبًا بك في <span style="color: red;">A</span>nime<span style="color: red;">T</span>ower</h1>
     <!-- 3D Coverflow Slider -->
     <div class="coverflow-container mb-5">
         <div id="coverflow" class="coverflow">
@@ -30,7 +30,7 @@
     </div>
 
     <section class="mb-5">
-        <h2 class="mb-4">Latest Additions</h2>
+        <h2 class="mb-4">أحدث الإضافات</h2>
         <div class="row row-cols-1 row-cols-md-4 g-4">
             {% for anime in latest_anime %}
                 <div class="col">
@@ -40,11 +40,11 @@
                             <h5 class="card-title">{{ anime.title }}</h5>
                             <p class="card-text">
                                 <span class="badge bg-primary">{{ anime.category.name }}</span>
-                                <span class="badge bg-warning text-dark">Rating: {{ anime.rating }}</span>
+                                <span class="badge bg-warning text-dark">التقييم: {{ anime.rating }}</span>
                             </p>
                         </div>
                         <div class="card-footer">
-                            <a href="{% url 'anime_detail' anime.id %}" class="btn btn-primary w-100">View Details</a>
+                            <a href="{% url 'anime_detail' anime.id %}" class="btn btn-primary w-100">عرض التفاصيل</a>
                         </div>
                     </div>
                 </div>
@@ -53,28 +53,33 @@
     </section>
 
     {% for category, animes in category_animes.items %}
-    <section class="mb-5">
-        <h2 class="mb-4">{{ category.name }}</h2>
-        <div class="row row-cols-1 row-cols-md-4 g-4">
-            {% for anime in animes %}
-                <div class="col">
-                    <div class="card h-100 bg-dark text-light border-secondary">
-                        <img src="{{ anime.poster.url }}" class="card-img-top" alt="{{ anime.title }} poster">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ anime.title }}</h5>
-                            <p class="card-text">
-                                <span class="badge bg-primary">{{ anime.category.name }}</span>
-                                <span class="badge bg-warning text-dark">Rating: {{ anime.rating }}</span>
-                            </p>
-                        </div>
-                        <div class="card-footer">
-                            <a href="{% url 'anime_detail' anime.id %}" class="btn btn-primary w-100">View Details</a>
+        {% if animes %}
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>{{ category.name }}</h2>
+                <a href="{% url 'category_detail' category.id %}" class="btn btn-outline-primary">عرض الكل</a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-4 g-4">
+                {% for anime in animes %}
+                    <div class="col">
+                        <div class="card h-100 bg-dark text-light border-secondary">
+                            <img src="{{ anime.poster.url }}" class="card-img-top" alt="{{ anime.title }} poster">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ anime.title }}</h5>
+                                <p class="card-text">
+                                    <span class="badge bg-primary">{{ anime.category.name }}</span>
+                                    <span class="badge bg-warning text-dark">التقييم: {{ anime.rating }}</span>
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <a href="{% url 'anime_detail' anime.id %}" class="btn btn-primary w-100">عرض التفاصيل</a>
+                            </div>
                         </div>
                     </div>
-                </div>
-            {% endfor %}
-        </div>
-    </section>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
     {% endfor %}
 
     <style>

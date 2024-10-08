@@ -10,48 +10,48 @@
         </div>
         <div class="col-md-8">
             <h1 class="mb-3">{{ anime.title }}</h1>
-            <p><strong>Category:</strong> <span class="badge bg-primary">{{ anime.category.name }}</span></p>
-            <p><strong>Rating:</strong> <span class="text-warning">{{ anime.rating }}</span> <i class="fas fa-star text-warning"></i></p>
-            <p><strong>Episodes:</strong> {{ anime.episodes }}</p>
+            <p><strong>التصنيف:</strong> <span class="badge bg-primary">{{ anime.category.name }}</span></p>
+            <p><strong>التقييم:</strong> <span class="text-warning">{{ anime.rating }}</span> <i class="fas fa-star text-warning"></i></p>
+            <p><strong>عدد الحلقات:</strong> {{ anime.episode_count }}</p>
             <p class="text-light">{{ anime.description }}</p>
-            <a href="{% url 'anime_episodes' anime.id %}" class="btn btn-outline-danger mt-3"><i class="fas fa-play me-2"></i>Watch Now</a>
+            <a href="{% url 'anime_episodes' anime.id %}" class="btn btn-outline-danger mt-3"><i class="fas fa-play me-2"></i>شاهد الآن</a>
         </div>
     </div>
     
     <div class="card bg-dark border-secondary mb-4">
         <div class="card-header bg-black text-danger">
-            <h2 class="mb-0"><i class="fas fa-comments me-2"></i>Opinions</h2>
+            <h2 class="mb-0"><i class="fas fa-comments me-2"></i>الآراء</h2>
         </div>
         <div class="card-body" id="opinions-container">
             {% include 'anime/opinions_list.html' with page_obj=page_obj %}
         </div>
         <div class="text-center mb-3">
             {% if page_obj.has_next %}
-                <button id="load-more-btn" class="btn btn-outline-primary" data-page="{{ page_obj.next_page_number }}">Load More</button>
+                <button id="load-more-btn" class="btn btn-outline-primary" data-page="{{ page_obj.next_page_number }}">تحميل المزيد</button>
             {% endif %}
-            <button id="show-less-btn" class="btn btn-outline-secondary d-none">Show Less</button>
+            <button id="show-less-btn" class="btn btn-outline-secondary d-none">عرض أقل</button>
         </div>
     </div>
 
     {% if user.is_authenticated %}
         <div class="card bg-dark border-secondary">
             <div class="card-header bg-black text-danger">
-                <h3 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add Your Opinion</h3>
+                <h3 class="mb-0"><i class="fas fa-plus-circle me-2"></i>أضف رأيك</h3>
             </div>
             <div class="card-body">
                 <form id="opinion-form" method="post" action="{% url 'add_opinion' anime.id %}">
                     {% csrf_token %}
                     <div class="form-group mb-3">
                         <label for="{{ opinion_form.content.id_for_label }}" class="text-light mb-2">{{ opinion_form.content.label }}</label>
-                        <textarea name="{{ opinion_form.content.name }}" id="{{ opinion_form.content.id_for_label }}" class="form-control bg-dark text-light" rows="1" style="border: 2px solid #6c757d; border-radius: 5px; resize: vertical;" placeholder="Share your thoughts about {{ anime.title }}...">{{ opinion_form.content.value|default_if_none:'' }}</textarea>
+                        <textarea name="{{ opinion_form.content.name }}" id="{{ opinion_form.content.id_for_label }}" class="form-control bg-dark text-light" rows="1" style="border: 2px solid #6c757d; border-radius: 5px; resize: vertical;" placeholder="شارك رأيك حول {{ anime.title }}...">{{ opinion_form.content.value|default_if_none:'' }}</textarea>
                     </div>
-                    <button type="submit" class="btn btn-danger"><i class="fas fa-paper-plane me-2"></i>Submit Opinion</button>
+                    <button type="submit" class="btn btn-danger"><i class="fas fa-paper-plane me-2"></i>إرسال الرأي</button>
                 </form>
             </div>
         </div>
     {% else %}
         <div class="alert alert-danger" role="alert">
-            <i class="fas fa-info-circle me-2"></i>Please <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="alert-link">login</a> to add your opinion.
+            <i class="fas fa-info-circle me-2"></i>الرجاء <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="alert-link">تسجيل الدخول</a> لإضافة رأيك.
         </div>
     {% endif %}
 {% endblock %}

@@ -1,4 +1,6 @@
 body {
+    direction: rtl;
+    text-align: right;
     background-color: #121212;
     color: #ffffff;
 }
@@ -137,4 +139,17 @@ footer {
 .table-dark.table-hover tbody tr:hover {
     color: #fff;
     background-color: rgba(255, 255, 255, 0.075);
+}
+
+.navbar-nav {
+    padding-right: 0;
+}
+
+.dropdown-menu {
+    text-align: right;
+}
+
+.form-check {
+    padding-right: 1.25rem;
+    padding-left: 0;
 }

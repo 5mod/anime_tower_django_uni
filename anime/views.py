@@ -132,8 +132,8 @@ def search_anime(request):
 def logout_view(request):
     next_page = request.GET.get('next') or reverse('home')
     auth_logout(request)
-    messages.success(request, 'تم تسجيل الخروج بنجاح!')
-    return HttpResponseRedirect(next_page)
+    messages.success(request, 'تم تسجيل الخروج بنجاح. نتمنى أن نراك قريبًا!')
+    return redirect(next_page)
 
 # أضف هذه الدالة الجديدة
 def store_next_page(request):

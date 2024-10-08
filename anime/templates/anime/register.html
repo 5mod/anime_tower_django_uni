@@ -11,15 +11,15 @@
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ next }}">
                     <div class="form-group mb-3">
-                        <label for="{{ form.username.id_for_label }}"><i class="bi bi-person"></i> {{ form.username.label }}</label>
+                        <label for="{{ form.username.id_for_label }}"><i class="bi bi-person"></i> اسم المستخدم</label>
                         {{ form.username }}
                     </div>
                     <div class="form-group mb-3">        
-                        <label for="{{ form.password1.id_for_label }}"><i class="bi bi-lock"></i> {{ form.password1.label }}</label>
+                            <label for="{{ form.password1.id_for_label }}"><i class="bi bi-lock"></i> كلمة المرور</label>
                         {{ form.password1 }}
                     </div>
                     <div class="form-group mb-3">        
-                        <label for="{{ form.password2.id_for_label }}"><i class="bi bi-lock-fill"></i> {{ form.password2.label }}</label>
+                        <label for="{{ form.password2.id_for_label }}"><i class="bi bi-lock-fill"></i> تاكيد كلمة المرور</label>
                         {{ form.password2 }}
                     </div>
                     <button type="submit" class="btn btn-primary w-100 mt-3"><i class="bi bi-check-circle"></i> التسجيل</button>
