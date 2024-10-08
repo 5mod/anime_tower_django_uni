@@ -4,12 +4,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.db.models import Q, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import OpinionForm
-from .models import Anime, Category, Opinion
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
 from django.template.loader import render_to_string
 from django.core.paginator import Paginator
+from django.views.decorators.http import require_POST
+from .forms import OpinionForm
+from .models import Anime, Category, Opinion
 
 def home(request):
     categories = Category.objects.all()
@@ -42,47 +43,38 @@ def anime_detail(request, anime_id):
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
-    if request.method == 'POST':
+    if request.method == 'POST' and request.user.is_authenticated:
         opinion_form = OpinionForm(request.POST)
         if opinion_form.is_valid():
-            new_opinion = opinion_form.save(commit=False)
-            new_opinion.anime = anime
-            new_opinion.user = request.user
             parent_id = request.POST.get('parent_id')
-            if parent_id:
-                new_opinion.parent = Opinion.objects.get(id=parent_id)
-            new_opinion.save()
+            opinion_form.save(anime=anime, user=request.user, parent_id=parent_id)
             return redirect('anime_detail', anime_id=anime.id)
     else:
         opinion_form = OpinionForm()
     
-    return render(request, 'anime/anime_detail.html', {
+    context = {
         'anime': anime,
         'page_obj': page_obj,
         'opinion_form': opinion_form
-    })
+    }
+    return render(request, 'anime/anime_detail.html', context)
 
 @login_required
+@require_POST
 def add_opinion(request, anime_id):
     anime = get_object_or_404(Anime, id=anime_id)
-    if request.method == 'POST':
-        form = OpinionForm(request.POST)
-        if form.is_valid():
-            opinion = form.save(commit=False)
-            opinion.anime = anime
-            opinion.user = request.user
-            parent_id = request.POST.get('parent_id')
-            if parent_id:
-                opinion.parent = Opinion.objects.get(id=parent_id)
-            opinion.save()
-            
-            opinion_html = render_to_string('anime/opinion_tree.html', {'opinion': opinion, 'user': request.user})
-            
-            return JsonResponse({
-                'success': True,
-                'opinion_html': opinion_html
-            })
-    return JsonResponse({'success': False})
+    form = OpinionForm(request.POST)
+    if form.is_valid():
+        parent_id = request.POST.get('parent_id')
+        opinion = form.save(anime=anime, user=request.user, parent_id=parent_id)
+        
+        opinion_html = render_to_string('anime/opinion_tree.html', {'opinion': opinion, 'user': request.user})
+        
+        return JsonResponse({
+            'success': True,
+            'opinion_html': opinion_html
+        })
+    return JsonResponse({'success': False, 'errors': form.errors}, status=400)
 
 def register(request):
     next_page = request.GET.get('next') or request.POST.get('next') or reverse('home')

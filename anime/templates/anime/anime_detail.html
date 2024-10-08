@@ -107,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         parentOpinion.appendChild(repliesContainer);
                     }
                     repliesContainer.insertAdjacentHTML('beforeend', response.data.opinion_html);
-                    form.style.display = 'none'; // Hide only reply forms
+                    form.style.display = 'none'; 
                 } else {
                     opinionsContainer.insertAdjacentHTML('afterbegin', response.data.opinion_html);
                 }
@@ -166,7 +166,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     } else {
                         button.style.display = 'none';
                     }
-                    button.nextElementSibling.classList.remove('d-none'); // Show the "Show less" button
+                    button.nextElementSibling.classList.remove('d-none'); 
                     initAllButtons();
                 } else {
                     console.error('No replies HTML in the response');
@@ -190,29 +190,24 @@ document.addEventListener('DOMContentLoaded', function() {
         const repliesContainer = document.getElementById(`replies-${opinionId}`);
         const loadMoreButton = button.previousElementSibling;
 
-        // Keep only the first two replies
         const replies = repliesContainer.querySelectorAll(':scope > .opinion-item');
         for (let i = 2; i < replies.length; i++) {
             replies[i].remove();
         }
 
-        // Reset the "Load more" button
         loadMoreButton.style.display = 'inline-block';
         loadMoreButton.dataset.page = '2';
         loadMoreButton.textContent = `Show more replies (${replies.length - 2})`;
 
-        // Hide the "Show less" button
         button.classList.add('d-none');
     }
 
-    // تأكد من استدعاء هذه الوظائف عند تحميل الصفحة وبعد إضافة آراء جديدة
     function initAllButtons() {
         console.log('Initializing all buttons');
         initReplyButtons();
         initLoadMoreRepliesButtons();
     }
 
-    // استدعاء initAllButtons مباشرة بعد تحميل الصفحة
     initAllButtons();
 
     if (loadMoreBtn) {

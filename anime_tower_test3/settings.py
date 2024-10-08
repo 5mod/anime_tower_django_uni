@@ -35,9 +35,9 @@ INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
-    "django.contrib.messages",  # تأكد من وجود هذا السطر مرة واحدة فقط
+    "django.contrib.messages",  
     "django.contrib.staticfiles",
-    "anime",  # تطبيق anime
+    "anime",  
 ]
 
 MIDDLEWARE = [
@@ -63,7 +63,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "anime.context_processors.categories",  # تأكد من إضافة هذا السطر
+                "anime.context_processors.categories",
             ],
         },
     },
@@ -118,11 +118,9 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'anime' / 'static']
 
-# Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'anime' / 'media'
 

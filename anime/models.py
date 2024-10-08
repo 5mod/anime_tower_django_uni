@@ -5,7 +5,6 @@ from django.db.models.signals import pre_delete
 from django.dispatch import receiver
 import os
 
-# Create your models here.
 
 class Category(models.Model):
     name = models.CharField(max_length=100)
@@ -33,7 +32,6 @@ class Anime(models.Model):
 
 @receiver(pre_delete, sender=Anime)
 def delete_anime_poster(sender, instance, **kwargs):
-    # حذف ملف الـ poster إذا كان موجودًا
     if instance.poster:
         if os.path.isfile(instance.poster.path):
             os.remove(instance.poster.path)
