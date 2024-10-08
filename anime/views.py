@@ -5,23 +5,20 @@ from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.db.models import Q, Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import OpinionForm
-from .models import Anime, Category, Opinion  # أضف Opinion هنا
+from .models import Anime, Category, Opinion
 from django.http import HttpResponseRedirect, JsonResponse
 from django.urls import reverse
 from django.template.loader import render_to_string
 from django.core.paginator import Paginator
 
-# Create your views here.
-
 def home(request):
     categories = Category.objects.all()
-    slider_anime = Anime.objects.order_by('-id')[:5]  # آخر 5 أنميات للسلايدر
-    latest_anime = Anime.objects.order_by('-id')[:8]  # آخر 8 أنميات بشكل عام
+    slider_anime = Anime.objects.order_by('-id')[:5]
+    latest_anime = Anime.objects.order_by('-id')[:8]
     
-    # إنشاء قاموس لتخزين آخر 8 أنميات لكل تصنيف
     category_animes = {}
     for category in categories:
-        category_animes[category] = category.animes.order_by('-id')[:8]  # تغيير هنا من anime_set إلى animes
+        category_animes[category] = category.animes.order_by('-id')[:8]
     
     return render(request, 'anime/home.html', {
         'categories': categories,
@@ -32,7 +29,7 @@ def home(request):
 
 def category_detail(request, category_id):
     category = get_object_or_404(Category, id=category_id)
-    animes = category.animes.all()  # تغيير هنا من anime_set إلى animes
+    animes = category.animes.all()
     return render(request, 'anime/category_detail.html', {'category': category, 'animes': animes})
 
 def anime_detail(request, anime_id):
@@ -41,7 +38,7 @@ def anime_detail(request, anime_id):
         Prefetch('replies', queryset=Opinion.objects.order_by('created_at'))
     ).order_by('-created_at')
     
-    paginator = Paginator(opinions, 10)  # Show 10 opinions per page
+    paginator = Paginator(opinions, 10)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
@@ -79,7 +76,6 @@ def add_opinion(request, anime_id):
                 opinion.parent = Opinion.objects.get(id=parent_id)
             opinion.save()
             
-            # Render the new opinion as HTML
             opinion_html = render_to_string('anime/opinion_tree.html', {'opinion': opinion, 'user': request.user})
             
             return JsonResponse({
@@ -128,20 +124,17 @@ def search_anime(request):
         results = []
     return render(request, 'anime/search_results.html', {'results': results, 'query': query})
 
-# أضف هذه الوظيفة الجديدة في نهاية الملف
 def logout_view(request):
     next_page = request.GET.get('next') or reverse('home')
     auth_logout(request)
     messages.success(request, 'تم تسجيل الخروج بنجاح. نتمنى أن نراك قريبًا!')
     return redirect(next_page)
 
-# أضف هذه الدالة الجديدة
 def store_next_page(request):
     next_page = request.GET.get('next', 'home')
     request.session['next'] = next_page
     return redirect('login')
 
-# Add this new view
 def load_more_opinions(request, anime_id):
     anime = get_object_or_404(Anime, id=anime_id)
     opinions = anime.opinions.filter(parent=None).prefetch_related(
@@ -160,7 +153,6 @@ def load_more_opinions(request, anime_id):
         'next_page_number': page_obj.next_page_number() if page_obj.has_next() else None,
     })
 
-# تعديل الدالة load_more_replies
 def load_more_replies(request, opinion_id):
     print(f"Loading more replies for opinion: {opinion_id}")
     parent_opinion = get_object_or_404(Opinion, id=opinion_id)
@@ -168,7 +160,7 @@ def load_more_replies(request, opinion_id):
         Prefetch('replies', queryset=Opinion.objects.order_by('created_at'))
     ).order_by('created_at')
     
-    paginator = Paginator(replies, 2)  # تحميل ردين في كل مرة
+    paginator = Paginator(replies, 2)
     page_number = request.GET.get('page', 1)
     page_obj = paginator.get_page(page_number)
     

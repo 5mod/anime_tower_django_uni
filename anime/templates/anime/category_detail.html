@@ -14,11 +14,11 @@
                         <h5 class="card-title">{{ anime.title }}</h5>
                         <p class="card-text">
                             <span class="badge bg-primary">{{ anime.category.name }}</span>
-                            <span class="badge bg-warning text-dark">Rating: {{ anime.rating }}</span>
+                            <span class="badge bg-warning text-dark">التقييم: {{ anime.rating }}</span>
                         </p>
                     </div>
                     <div class="card-footer">
-                        <a href="{% url 'anime_detail' anime.id %}" class="btn btn-primary w-100">View Details</a>
+                        <a href="{% url 'anime_detail' anime.id %}" class="btn btn-primary w-100">عرض التفاصيل</a>
                     </div>
                 </div>
             </div>

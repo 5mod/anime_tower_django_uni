@@ -1,5 +1,5 @@
 {% for opinion in page_obj %}
     {% include 'anime/opinion_tree.html' with opinion=opinion %}
 {% empty %}
-    <p class="text-muted" id="no-opinions-message">No opinions yet. Be the first to share your thoughts!</p>
+    <p class="text-muted text-center" style="color: white !important;" id="no-opinions-message">لا توجد آراء بعد. كن أول من يشارك رأيه!</p>
 {% endfor %}

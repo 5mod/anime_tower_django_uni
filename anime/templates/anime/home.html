@@ -4,7 +4,6 @@
 
 {% block content %}
 <h1 class="text-center mb-5" style="margin-bottom: -1rem !important;">مرحبًا بك في <span style="color: red;">A</span>nime<span style="color: red;">T</span>ower</h1>
-    <!-- 3D Coverflow Slider -->
     <div class="coverflow-container mb-5">
         <div id="coverflow" class="coverflow">
             {% for anime in slider_anime %}
@@ -188,8 +187,8 @@
 
             updateCoverflow();
 
-            // Auto-rotate every 5 seconds
-            setInterval(rotateRight, 5000);
+            
+            setInterval(rotateRight, 2000);
         });
     </script>
 {% endblock %}
