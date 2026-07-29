@@ -24,8 +24,8 @@ class Anime(models.Model):
             MaxValueValidator(10.0, message="التقييم يجب أن يكون 10.0 على الأكثر")
         ]
     )
-    episode_count = models.IntegerField()  # تم تغيير الاسم من 'episodes' إلى 'episode_count'
-    poster = models.ImageField(upload_to='posters/', null=True, blank=True)  # This will store images in media/posters/
+    episode_count = models.IntegerField() 
+    poster = models.ImageField(upload_to='posters/', null=True, blank=True)  
     
     def __str__(self):
         return self.title
@@ -53,7 +53,6 @@ class Opinion(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
-    parent = models.ForeignKey('self', on_delete=models.CASCADE, null=True, blank=True, related_name='replies')
 
     def __str__(self):
         return f"Opinion by {self.user.username} on {self.anime.title}"
